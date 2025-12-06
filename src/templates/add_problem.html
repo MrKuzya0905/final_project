@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h3>{{message}}</h3>
+<form method="post" enctype="multipart/form-data">
+    <input type="text" name="title" placeholder="title">
+    <input type="text" name="description" placeholder="description">
+    <input type="file" name="img">
+    <button type="submit">Відправити</button>
+</form>
+{% endblock content %}
