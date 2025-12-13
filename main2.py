@@ -4,7 +4,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse, Response, RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from src.db.models import Message, Problem, Responce, User, engine, async_session , Base
+from models import ServiceRecord, Problem, AdminResponse , User, engine, async_session , Base
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 import jwt
 from datetime import datetime, timedelta, date, timezone
@@ -105,7 +105,7 @@ async def add_problem1(request: Request):
 async def add_problem2(request: Request, title:str=Form(), description:str=Form(), img = File(None), current_user: User = Depends(get_current_user), session: AsyncSession = Depends(get_session)):
     img_path = None
     if img.filename:
-        file_location = f"user_problem_image/{img.filename}"
+        file_location = f"media/{img.filename}"
         with open('static/'+ file_location, "wb+") as f:
             f.write(await img.read())
         img_path = file_location
@@ -158,7 +158,7 @@ async def add_answer( problem_id: int,request: Request, is_admin: int = Depends(
 
 @app.post('/add_answer')
 async def add_answer(request: Request,problem_id:int = Form() , current_user: User = Depends(get_current_user), message:str= Form(),session: AsyncSession = Depends(get_session), is_admin: int = Depends(admin_required) ):
-    new_answer = Responce(message=message, admin_id = current_user[0], problem_id= problem_id)
+    new_answer = AdminResponse(message=message, admin_id = current_user[0], problem_id= problem_id)
     session.add(new_answer)
     await session.commit()
 
@@ -179,7 +179,7 @@ async def my_all_prblms(request: Request, current_user: User = Depends(get_curre
 async def my_all_prblms(id :int, request: Request, current_user: User = Depends(get_current_user), session: AsyncSession = Depends(get_session)):
     problem = await session.execute(select(Problem).filter_by(id=id))
     problem = problem.scalars().one_or_none()
-    problem_answer = await session.execute(select(Responce).filter_by(problem_id=id))
+    problem_answer = await session.execute(select(AdminResponse).filter_by(problem_id=id))
     problem_answer = problem_answer.scalars().one_or_none()
     return templates.TemplateResponse('check_message.html',{'request':request, 'problem':problem, 'answer':problem_answer})
 
@@ -191,8 +191,8 @@ async def service_complete_get(problem_id:int, request: Request):
 async def service_complete(request: Request, work_done: str = Form(), parts_used: str = Form(), problem_id:int = Form(),current_user: User = Depends(get_current_user), session: AsyncSession = Depends(get_session), is_admin: int = Depends(admin_required)):
     problem = await session.execute(select(Problem).filter_by(id=problem_id))
     problem = problem.scalars().one_or_none()
-    warranty_info = f"# {problem_id}\\nТип послуги: сервісне обслуговування\\nДата початку робіт: {problem.date_created.date()}\\nДата завершення робіт: {date.today()}\\nГарантія розповсюджується на деталі що використовувалися в роботі, та механізми що були полагоджені\\nДата завершення гарантії: {date.today() + timedelta(days=180)}"
-    new_service_record = Message(work_done=work_done, parts_used=parts_used, problem_id=problem_id,warranty_info=warranty_info)
+    warranty_info = f"# {problem_id}: Тип послуги: сервісне обслуговування. Дата початку робіт: {problem.date_created.date()}. Дата завершення робіт: {date.today()}. Гарантія розповсюджується на деталі що використовувалися в роботі, та механізми що були полагоджені. Дата завершення гарантії: {date.today() + timedelta(days=180)}"
+    new_service_record = ServiceRecord(work_done=work_done, parts_used=parts_used, problem_id=problem_id,warranty_info=warranty_info)
     session.add(new_service_record)
     await session.commit()
     problem.status = 'Завершено'
@@ -205,19 +205,34 @@ async def service_complete(request: Request, work_done: str = Form(), parts_used
 async def service_record_review(id:int, request: Request, current_user: User = Depends(get_current_user), session: AsyncSession = Depends(get_session)):
     problem = await session.execute(select(Problem).filter_by(id=id))
     problem = problem.scalars().one_or_none()
-    service_record = await session.execute(select(Message).filter_by(problem_id = id))
+    service_record = await session.execute(select(ServiceRecord).filter_by(problem_id = id))
     my_service_record = service_record.scalars().one_or_none()
     return templates.TemplateResponse('service_check.html',{'request':request, 'problem':problem, 'service_record':my_service_record})
 
-@app.post("/logout")
-def logout(response: Response):
+# @app.post("/logout")
+# def logout(response: Response):
+#     response.delete_cookie("access_token")
+#     return {"message": "Ви вийшли з системи"}
+
+@app.get("/logout")
+def logout(request: Request):
+    response = templates.TemplateResponse("logout.html", {"request": request})
     response.delete_cookie("access_token")
-    return {"message": "Ви вийшли з системи"}
+    return response
 
-async def init_db():
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+def reset_database():
+    from sqlalchemy import text
 
-@app.on_event("startup")
-async def on_startup():
-    await init_db()
+    async def reset():
+        async with engine.begin() as conn:
+            await conn.execute(text("SET FOREIGN_KEY_CHECKS = 0;"))
+            await conn.run_sync(Base.metadata.drop_all)
+            await conn.run_sync(Base.metadata.create_all)
+            await conn.execute(text("SET FOREIGN_KEY_CHECKS = 1;"))
+    import asyncio
+    asyncio.run(reset())
+
+if __name__ == "__main__":
+    # reset_database()
+    import uvicorn
+    uvicorn.run("main2:app")

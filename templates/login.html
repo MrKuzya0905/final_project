@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+<header style="background:#333; padding:10px;">
+    <nav>
+        <a href="/" style="color:white; margin-right:15px;">Головна</a>
+        <a href="/add_my_problem" style="color:white; margin-right:15px;">Додати проблему</a>
+        <a href="/my_all_problems" style="color:white; margin-right:15px;">Мої проблеми</a>
+        <a href="/new_problems" style="color:white; margin-right:15px;">Нові проблеми (адмін)</a>
+        <a href="/admin_problems" style="color:white; margin-right:15px;">Мої проблеми (адмін)</a>
+        <a href="/login" style="color:white; margin-right:15px;">Логін</a>
+        <a href="/register" style="color:white; margin-right:15px;">Реєстрація</a>
+        <a href="/logout" style="color:white; margin-right:15px;">Вихід</a>
+    </nav>
+</header>
+{%if error%}
+<h2>{{error}}</h2>
+{%endif%}
+<form method="post">
+    <input type="text" name="username" placeholder="username">
+    <input type="password" name="password" placeholder="password">
+    <button type="submit">Увійти</button>
+</form>
+{%endblock content %}

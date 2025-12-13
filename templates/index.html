@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Головна сторінка</title>
+    <link rel="stylesheet" href="/static/style.css"> <!-- підключення CSS, якщо є -->
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background-color: #333;
+            color: white;
+            padding: 15px;
+        }
+        header nav a {
+            color: white;
+            text-decoration: none;
+            margin-right: 15px;
+        }
+        header nav a:hover {
+            text-decoration: underline;
+        }
+        main {
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Вітаємо на нашому сайті!</h1>
+        <nav>
+            <a href="/">Головна</a>
+            <a href="/register">Реєстрація</a>
+            <a href="/login">Логін</a>
+            <a href="/add_my_problem">Додати проблему</a>
+            <a href="/my_all_problems">Мої проблеми</a>
+            <a href="/admin_problems">Мої проблеми (адмін)</a>
+            <a href="/new_problems">Нові проблеми (адмін)</a>
+            <a href="/logout">Вихід</a>
+        </nav>
+    </header>
+    <main>
+        {% if message %}
+            <p>{{ message }}</p>
+        {% else %}
+            <p>Виберіть дію з меню зверху.</p>
+        {% endif %}
+    </main>
+</body>
+</html>

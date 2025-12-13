@@ -11,7 +11,7 @@ from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 import jwt
 from datetime import datetime, timedelta
 import bcrypt
-from src.db.models import Message, Problem, Responce, User, engine, async_session , Base
+from models import Message, Problem, Responce, User, engine, async_session , Base
 from config import settings
 
 ALGORITHM = "HS256"

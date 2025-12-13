@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<header style="background:#333; padding:10px;">
+    <nav>
+        <a href="/" style="color:white; margin-right:15px;">Головна</a>
+        <a href="/add_my_problem" style="color:white; margin-right:15px;">Додати проблему</a>
+        <a href="/my_all_problems" style="color:white; margin-right:15px;">Мої проблеми</a>
+        <a href="/new_problems" style="color:white; margin-right:15px;">Нові проблеми (адмін)</a>
+        <a href="/admin_problems" style="color:white; margin-right:15px;">Мої проблеми (адмін)</a>
+        <a href="/login" style="color:white; margin-right:15px;">Логін</a>
+        <a href="/register" style="color:white; margin-right:15px;">Реєстрація</a>
+        <a href="/logout" style="color:white; margin-right:15px;">Вихід</a>
+    </nav>
+</header>
+<h2>Мої незактриті запити:</h2>
+{%for i in problems%}
+    <h4>{{i.title}}</h4>
+    <p>{{i.description}}</p>
+    <small>{{i.date_created}}</small>
+
+    <form action="add_answer">
+    <button type="submit">Додати відповідь</button>
+      <input type="hidden" name="problem_id" value="{{i.id}}">
+    </form>
+
+    <form action="">
+    <button type="submit">Закрити проблему</button>
+      <input type="hidden" name="problem_id" value="{{i.id}}">
+    </form>
+
+{%endfor%}
+{% endblock content %}
